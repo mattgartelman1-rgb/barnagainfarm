@@ -263,7 +263,7 @@
 })();
 </script>
 
-<!-- Background music: starts on the visitor's first tap (browsers block sound before that) -->
+<!-- Background music: tries to play right away; where the browser blocks sound until the visitor interacts, it starts on their first tap, click or key press -->
 <button type="button" id="music-btn" aria-label="Turn music on" aria-pressed="false" style="position:fixed;right:20px;bottom:20px;z-index:40;display:flex;align-items:center;gap:10px;min-height:48px;padding:12px 18px;border:none;border-radius:999px;background:#1F4D36;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(30,42,34,.25)">
   <svg id="icon-on" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
   <svg id="icon-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
@@ -278,7 +278,8 @@
   audio.volume=0.35;
   function show(p){playing=p;on.style.display=p?'':'none';off.style.display=p?'none':'';txt.textContent=p?'Music on':'Play music';
     btn.setAttribute('aria-label',p?'Turn music off':'Turn music on');btn.setAttribute('aria-pressed',p?'true':'false');}
-  function removeTap(){document.removeEventListener('pointerdown',firstTap,true);document.removeEventListener('touchstart',firstTap,true);}
+  var startEvents=['pointerdown','pointerup','mousedown','touchend','click','keydown'];
+  function removeTap(){startEvents.forEach(function(ev){document.removeEventListener(ev,firstTap,true);});}
   function tryPlay(){var p=audio.play();if(p&&p.then){p.then(function(){removeTap();show(true);}).catch(function(){});}else{show(true);}}
   function firstTap(e){if(e.target&&e.target.closest&&e.target.closest('#music-btn'))return;
     if(mutedByVisitor||playing){removeTap();return;}tryPlay();}
@@ -286,8 +287,7 @@
     if(playing){audio.pause();removeTap();mutedByVisitor=true;show(false);}
     else{mutedByVisitor=false;tryPlay();}
   });
-  document.addEventListener('pointerdown',firstTap,true);
-  document.addEventListener('touchstart',firstTap,true);
+  startEvents.forEach(function(ev){document.addEventListener(ev,firstTap,true);});
   tryPlay();
 })();
 </script>
